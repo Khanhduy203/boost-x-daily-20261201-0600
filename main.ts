@@ -59,10 +59,16 @@ if (posts.length > 4) {
 const postUrl =
   /^https:\/\/(www\.|mobile\.)?(x\.com|twitter\.com)\/([A-Za-z0-9_]+\/status\/[0-9]+|i\/web\/status\/[0-9]+)([/?#].*)?$/;
 
+const seen = new Set<string>();
 for (const item of posts) {
   if (typeof item !== "string" || !postUrl.test(item)) {
     fail(`invalid post URL: ${String(item)}`);
   }
+  const canonical = item.split(/[?#]/, 1)[0];
+  if (seen.has(canonical)) {
+    fail(`duplicate post URL: ${item}`);
+  }
+  seen.add(canonical);
 }
 
 mkdirSync(outputDir, { recursive: true });
